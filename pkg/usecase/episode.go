@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/entity"
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/errcode"
@@ -58,6 +59,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 	var views []external.View
 	var recs []external.Recommendation
 	g, gctx := errgroup.WithContext(ctx)
+	episodeIDs := episodes.IDs()
 	// 3 本を、同時に呼ぶ
 	g.Go(func() (err error) {
 	  ads, err = u.external.ListAds(gctx, episodeIDs)
@@ -76,7 +78,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 	}
 	// 結果を使うのは、Wait のあと
 	//external.MergeIntoEpisodes(episodes, ads, views, recs)
-	episodeIDs := episodes.IDs()
+	
 	//ads, err := u.external.ListAds(ctx, episodeIDs)
 	//if err != nil {
 	//	return nil, errcode.New(err)
