@@ -75,7 +75,7 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 		return nil, errcode.New(err)
 	}
 	// 結果を使うのは、Wait のあと
-	external.MergeIntoEpisodes(episodes, ads, views, recs)
+	//external.MergeIntoEpisodes(episodes, ads, views, recs)
 	episodeIDs := episodes.IDs()
 	//ads, err := u.external.ListAds(ctx, episodeIDs)
 	//if err != nil {
