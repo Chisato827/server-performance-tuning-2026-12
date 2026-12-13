@@ -3,6 +3,8 @@ package usecase
 import (
 	"context"
 	"golang.org/x/sync/errgroup"
+	"goroutine"
+	"context.WithoutCancel"
 
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/entity"
 	"github.com/CyberAgentHack/server-performance-tuning-2026-12/pkg/errcode"
@@ -93,7 +95,9 @@ func (u *UsecaseImpl) ListEpisodes(ctx context.Context, req *ListEpisodesRequest
 	//}
 	external.MergeIntoEpisodes(episodes, ads, views, recs)
 
-	_ = u.external.SendViewEvents(ctx, episodeIDs)
+	go func() {
+		_ = u.external.SendViewEvents(context.WithoutCancel(ctx) , episodeIDs)
+	}()
 
 	resp := &ListEpisodesResponse{
 		Episodes: episodes,
