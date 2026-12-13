@@ -8,29 +8,30 @@ const TARGET_PER_10S = Math.max(1, Math.round(TARGET_RATE * 10));
 
 export const options = {
   thresholds: {
-      http_req_duration: ['p(95)<500'],
+      http_req_duration: ['p(95)<500'], //500ms以内を目指す、95%のリクエストが500ms以内であることがゴール
   },
   scenarios: {
       contacts: {
           executor: 'ramping-arrival-rate',
-          exec: 'load_test',
+          exec: 'load_test', //実行する関数
 
           timeUnit: '10s',
           gracefulStop: '10s',
 
-          preAllocatedVUs: 50,
+          preAllocatedVUs: 50, //バーチャルユーザーを５０人確保
           stages: [
               // target: 10 秒あたりの load_test 関数の実行回数の目標値 (TARGET_RATE は 1 秒あたり)
               // duration: target 到達までにかかる時間
               // 既定は 20。重すぎるとき・軽すぎるときは -e TARGET_RATE=10 や -e TARGET_RATE=0.1 のように変えられる
-              { target: TARGET_PER_10S, duration: '1m' },
-              { target: TARGET_PER_10S, duration: '1m' },
+              { target: TARGET_PER_10S, duration: '1m' }, //1分間増やす
+              { target: TARGET_PER_10S, duration: '1m' }, //1分間保持
           ],
       },
   },
 };
 
 
+//負荷試験のための関数
 export function load_test() {
   const seriesURL =  new URL(`${__ENV.API_BASE_URL}/series`);
   const offset = Math.floor(Math.random() * 100)
